@@ -17,59 +17,74 @@ The platform provides an asynchronous **FastAPI** gateway microservice, an inter
 
 ## System Architecture
 
-```text
-                           [ INGRESS CLIENTS ]
-                        (Browser UI / REST APIs)
-                                   |
-                                   v
-             +-----------------------------------------------+
-             | Streamlit Unified Multi-Page Hub |
-             | (Port 8501: UI Layer) |
-             +-----------------------------------------------+
-                                   |
-                                   | HTTP / JSON / Multipart
-                                   v
-+---------------------------------------------------------------------------------------+
-| FastAPI Asynchronous Gateway Service |
-| (Port 8000: Gateway Core) |
-| +---------------------------------------------------------------------------------+ |
-| | Lifespan Preloader: Tabular Model | CNN Model | DistilBERT Pipeline | D3QN Net | |
-| +---------------------------------------------------------------------------------+ |
-+---------------------------------------------------------------------------------------+
-        | | | |
-        v v v v
- [ /api/v1/tabular ] [ /api/v1/vision ] [ /api/v1/nlp ] [ /api/v1/rl ]
-        | | | |
-        v v v v
- +---------------+ +---------------+ +---------------+ +---------------+
- | Scikit-Learn | | TensorFlow | | DistilBERT / | | PyTorch D3QN |
- | Pipeline | | Keras CNN | | ONNX Runtime | | (CartPole-v1) |
- |---------------| |---------------| |---------------| |---------------|
- | • Scaler/OHE | | • Conv2D/Pool | | • HuggingFace | | • SumTree PER |
- | • Cost Tuned | | • Batch Norm | | • FP32 / INT8 | | • Double DQN |
- | • Tree SHAP | | • Grad-CAM | | • Cross-Attn | | • Dueling V/A |
- +---------------+ +---------------+ +---------------+ +---------------+
-        \ / \ /
-         \ / \ /
-          v v v v
- +------------------------------------+ +-------------------------------+
- | Domain 5: Production RAG Hub | | Continuous Deep RL (SAC) |
- |------------------------------------| |-------------------------------|
- | • Bi-Encoder: all-MiniLM-L6-v2 | | • Maximum Entropy Objective |
- | • Vector Store: FAISS IndexFlatIP | | • Clipped Twin Critics |
- | • Cross-Encoder: ms-marco-MiniLM | | • Squashed Gaussian Policy |
- | • Context Grounding & Citations | | • Auto Temperature Alpha |
- +------------------------------------+ +-------------------------------+
-                   \ /
-                    \ /
-                     v v
-+---------------------------------------------------------------------------------------+
-| Continuous Observability & Hardware Optimization |
-| • Evidently AI Drift Engine (Kolmogorov-Smirnov & Population Stability Index) |
-| • ONNX Runtime INT8 Post-Training Quantization (PTQ) Engine |
-| • Asynchronous Pytest & HTTPX Non-Blocking Smoke-Test Suite |
-+---------------------------------------------------------------------------------------+
-```
+
+flowchart TB
+    CLIENT["INGRESS CLIENTS<br/>Browser UI / External REST APIs"]
+
+    subgraph UI["PRESENTATION LAYER"]
+        ST["Streamlit Unified Multi-Page Hub<br/>Port 8501"]
+    end
+
+    CLIENT --> ST
+    CLIENT -. "Direct API Access" .-> API
+
+    subgraph GATEWAY["API GATEWAY LAYER"]
+        API["FastAPI Asynchronous Gateway<br/>Port 8000"]
+        ROUTER["API Router / Request Validation<br/>HTTP · JSON · Multipart"]
+        PRELOAD["Lifespan Model Initialization<br/>Model Loading and Dependency Management"]
+        API --> ROUTER
+        PRELOAD -.-> API
+    end
+
+    ST -->|"HTTP / JSON / Multipart"| API
+
+    subgraph ML["MACHINE LEARNING INFERENCE LAYER"]
+
+        TAB["DOMAIN 1: TABULAR ML<br/>/api/v1/tabular<br/><br/>Scikit-Learn Pipeline<br/>• Scaler / One-Hot Encoding<br/>• Cost-Tuned Model<br/>• Tree SHAP"]
+
+        VIS["DOMAIN 2: COMPUTER VISION<br/>/api/v1/vision<br/><br/>TensorFlow / Keras CNN<br/>• Conv2D / Pooling<br/>• Batch Normalization<br/>• Grad-CAM"]
+
+        NLP["DOMAIN 3: NLP<br/>/api/v1/nlp<br/><br/>DistilBERT / ONNX Runtime<br/>• HuggingFace Pipeline<br/>• FP32 / INT8 Inference<br/>• Text Classification"]
+
+        DQN["DOMAIN 4: DISCRETE RL<br/>/api/v1/rl<br/><br/>PyTorch D3QN<br/>• SumTree Prioritized Replay<br/>• Double DQN<br/>• Dueling Value / Advantage<br/>• CartPole-v1"]
+    end
+
+    ROUTER --> TAB
+    ROUTER --> VIS
+    ROUTER --> NLP
+    ROUTER --> DQN
+
+    subgraph ADVANCED["ADVANCED AI SERVICES"]
+
+        RAG["DOMAIN 5: PRODUCTION RAG HUB<br/><br/>• Bi-Encoder: all-MiniLM-L6-v2<br/>• Vector Store: FAISS IndexFlatIP<br/>• Cross-Encoder: ms-marco-MiniLM<br/>• Context Grounding and Citations"]
+
+        SAC["CONTINUOUS DEEP RL<br/><br/>Soft Actor-Critic (SAC)<br/>• Maximum Entropy Objective<br/>• Clipped Twin Critics<br/>• Squashed Gaussian Policy<br/>• Automatic Temperature Alpha"]
+    end
+
+    ROUTER --> RAG
+    ROUTER --> SAC
+
+    subgraph OPS["OBSERVABILITY AND OPTIMIZATION LAYER"]
+
+        MON["MODEL MONITORING<br/>Evidently AI<br/>• Kolmogorov-Smirnov Test<br/>• Population Stability Index"]
+
+        OPT["INFERENCE OPTIMIZATION<br/>ONNX Runtime<br/>• INT8 Post-Training Quantization"]
+
+        TEST["QUALITY ASSURANCE<br/>Pytest + HTTPX<br/>• Asynchronous API Tests<br/>• Non-Blocking Smoke Tests"]
+    end
+
+    TAB -.-> MON
+    VIS -.-> MON
+    NLP -.-> MON
+    DQN -.-> MON
+    RAG -.-> MON
+    SAC -.-> MON
+
+    NLP -.-> OPT
+    VIS -.-> OPT
+
+    API -.-> TEST
+    MON --> OPT
 
 ---
 
