@@ -14,45 +14,9 @@ An enterprise-grade, containerized AI engineering portfolio hub demonstrating pr
 The platform provides an asynchronous **FastAPI** gateway microservice, an interactive 5-domain **Streamlit** dashboard, automated data drift monitoring using **Evidently AI**, and zero-downtime containerized orchestration via **Docker Compose**.
 
 ---
-
-## System Architecture
-
-
 ## System Architecture
 
 ![System Architecture](system_architecture.png)
-
-    subgraph ADVANCED["ADVANCED AI SERVICES"]
-
-        RAG["DOMAIN 5: PRODUCTION RAG HUB<br/><br/>• Bi-Encoder: all-MiniLM-L6-v2<br/>• Vector Store: FAISS IndexFlatIP<br/>• Cross-Encoder: ms-marco-MiniLM<br/>• Context Grounding and Citations"]
-
-        SAC["CONTINUOUS DEEP RL<br/><br/>Soft Actor-Critic (SAC)<br/>• Maximum Entropy Objective<br/>• Clipped Twin Critics<br/>• Squashed Gaussian Policy<br/>• Automatic Temperature Alpha"]
-    end
-
-    ROUTER --> RAG
-    ROUTER --> SAC
-
-    subgraph OPS["OBSERVABILITY AND OPTIMIZATION LAYER"]
-
-        MON["MODEL MONITORING<br/>Evidently AI<br/>• Kolmogorov-Smirnov Test<br/>• Population Stability Index"]
-
-        OPT["INFERENCE OPTIMIZATION<br/>ONNX Runtime<br/>• INT8 Post-Training Quantization"]
-
-        TEST["QUALITY ASSURANCE<br/>Pytest + HTTPX<br/>• Asynchronous API Tests<br/>• Non-Blocking Smoke Tests"]
-    end
-
-    TAB -.-> MON
-    VIS -.-> MON
-    NLP -.-> MON
-    DQN -.-> MON
-    RAG -.-> MON
-    SAC -.-> MON
-
-    NLP -.-> OPT
-    VIS -.-> OPT
-
-    API -.-> TEST
-    MON --> OPT
 
 ---
 
