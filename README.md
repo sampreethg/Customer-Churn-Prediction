@@ -18,41 +18,9 @@ The platform provides an asynchronous **FastAPI** gateway microservice, an inter
 ## System Architecture
 
 
-flowchart TB
-    CLIENT["INGRESS CLIENTS<br/>Browser UI / External REST APIs"]
+## System Architecture
 
-    subgraph UI["PRESENTATION LAYER"]
-        ST["Streamlit Unified Multi-Page Hub<br/>Port 8501"]
-    end
-
-    CLIENT --> ST
-    CLIENT -. "Direct API Access" .-> API
-
-    subgraph GATEWAY["API GATEWAY LAYER"]
-        API["FastAPI Asynchronous Gateway<br/>Port 8000"]
-        ROUTER["API Router / Request Validation<br/>HTTP · JSON · Multipart"]
-        PRELOAD["Lifespan Model Initialization<br/>Model Loading and Dependency Management"]
-        API --> ROUTER
-        PRELOAD -.-> API
-    end
-
-    ST -->|"HTTP / JSON / Multipart"| API
-
-    subgraph ML["MACHINE LEARNING INFERENCE LAYER"]
-
-        TAB["DOMAIN 1: TABULAR ML<br/>/api/v1/tabular<br/><br/>Scikit-Learn Pipeline<br/>• Scaler / One-Hot Encoding<br/>• Cost-Tuned Model<br/>• Tree SHAP"]
-
-        VIS["DOMAIN 2: COMPUTER VISION<br/>/api/v1/vision<br/><br/>TensorFlow / Keras CNN<br/>• Conv2D / Pooling<br/>• Batch Normalization<br/>• Grad-CAM"]
-
-        NLP["DOMAIN 3: NLP<br/>/api/v1/nlp<br/><br/>DistilBERT / ONNX Runtime<br/>• HuggingFace Pipeline<br/>• FP32 / INT8 Inference<br/>• Text Classification"]
-
-        DQN["DOMAIN 4: DISCRETE RL<br/>/api/v1/rl<br/><br/>PyTorch D3QN<br/>• SumTree Prioritized Replay<br/>• Double DQN<br/>• Dueling Value / Advantage<br/>• CartPole-v1"]
-    end
-
-    ROUTER --> TAB
-    ROUTER --> VIS
-    ROUTER --> NLP
-    ROUTER --> DQN
+![System Architecture](system_architecture.png)
 
     subgraph ADVANCED["ADVANCED AI SERVICES"]
 
